@@ -7,7 +7,7 @@
  * Author: 8am
  * Requires at least: 5.8
  * Requires PHP: 7.4
- * WC requires at least: 7.3
+ * WC requires at least: 7.9
  * Update URI: false
  */
 
@@ -49,7 +49,7 @@ function planzer_sf_count(): int
     global $wpdb;
 
     if (planzer_sf_hpos()) {
-        $table = \Automattic\WooCommerce\Utilities\OrderUtil::get_table_for_orders();
+        $table = $wpdb->prefix . 'wc_orders';
 
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name.
         return (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$table} WHERE type = 'shop_order' AND status IN (%s, %s)", PLANZER_SF_STATUS, PLANZER_SF_LEGACY_KEY));
@@ -103,11 +103,30 @@ $planzer_sf_views = function (array $views): array {
 add_filter('views_woocommerce_page_wc-orders', $planzer_sf_views, 20);
 add_filter('views_edit-shop_order', $planzer_sf_views, 20);
 
-// HPOS list: when our filter is active, query both keys (WooCommerce passes unknown keys through unchanged).
+/*
+ * HPOS list: when our filter is active, drop WooCommerce's status condition and add our own.
+ * Passing both keys as `status` doesn't work: OrdersTableQuery::sanitize_status() prefixes
+ * `planzer-transmit` whenever `wc-planzer-transmit` is a known status and then deduplicates.
+ */
 add_filter('woocommerce_shop_order_list_table_prepare_items_query_args', function (array $args): array {
     if (planzer_sf_is_current()) {
-        $args['status'] = [PLANZER_SF_STATUS, PLANZER_SF_LEGACY_KEY];
+        $args['status'] = 'all';
+        $args['planzer_sf_both_keys'] = true;
     }
 
     return $args;
 });
+
+add_filter('woocommerce_orders_table_query_clauses', function (array $clauses, $query, array $args): array {
+    global $wpdb;
+
+    if (empty($args['planzer_sf_both_keys'])) {
+        return $clauses;
+    }
+
+    $table = $wpdb->prefix . 'wc_orders';
+    $condition = $wpdb->prepare("{$table}.status IN (%s, %s)", PLANZER_SF_STATUS, PLANZER_SF_LEGACY_KEY);
+    $clauses['where'] = trim((string) ($clauses['where'] ?? '')) === '' ? $condition : "({$clauses['where']}) AND {$condition}";
+
+    return $clauses;
+}, 10, 3);
