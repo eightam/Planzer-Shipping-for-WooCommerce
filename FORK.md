@@ -30,3 +30,10 @@ Expect a conflict on the plugin header (`Version`, `Update URI`). Keep `Update U
 
 The plugin folder on the site must be `wc-planzer-shipping/`. A site installed from a GitHub source ZIP
 (folder `Planzer-Shipping-for-WooCommerce-master/`) also lacks `vendor/` and `dist/`: reinstall from a release ZIP.
+
+## Add-on: Planzer Status Filter
+
+`addons/planzer-status-filter/` is a separate one-file plugin, not part of the release ZIP. It adds the
+"Übermittlung an Planzer" link to the order list, counts orders stored as `wc-planzer-transmit` and
+`planzer-transmit`, and works with any Planzer plugin version or "manual orders" setting.
+Install: zip the folder and upload it, or copy it to `wp-content/plugins/`.
