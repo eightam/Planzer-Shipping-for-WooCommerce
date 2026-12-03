@@ -8,7 +8,7 @@
  * Author URI: https://webwirkung.ch/
  * Text Domain: planzer
  * Requires PHP: 7.4
- * Requires at least: 5.7
+ * Requires at least: 5.8
  * WC requires at least: 5.8
  * WC tested up to: 9.7.0
  * Update URI: https://github.com/eightam/Planzer-Shipping-for-WooCommerce
